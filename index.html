@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LunaCuentos — Oración y Cuentos de 10 Minutos</title>
+  <style>
+    :root {
+      --bg-deep: #090d1f;
+      --bg-mid: #141b3a;
+      --card: rgba(24, 32, 68, 0.80);
+      --card-border: rgba(165, 180, 252, 0.20);
+      --text: #eef2ff;
+      --muted: #a5b4fc;
+      --accent: #facc15;
+      --accent-soft: rgba(250, 204, 21, 0.16);
+      --lav: #c4b5fd;
+      --mint: #86efac;
+      --gold-soft: rgba(253, 230, 138, 0.12);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 80% 10%, #23295c 0%, var(--bg-mid) 40%, var(--bg-deep) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: filter 1.2s ease, opacity 1.2s ease;
+    }
+    body.dimmed { filter: brightness(0.42); }
+    .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .star {
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+      opacity: 0.5;
+      animation: twinkle var(--dur, 4s) ease-in-out infinite alternate;
+    }
+    @keyframes twinkle {
+      0% { opacity: 0.18; transform: scale(0.85); }
+      100% { opacity: 0.85; transform: scale(1.2); }
+    }
+    .app { position: relative; z-index: 1; max-width: 1020px; margin: 0 auto; padding: 20px 16px 48px; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .moon-icon {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fef08a, #facc15);
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.35);
+      display: grid; place-items: center; font-size: 22px; flex-shrink: 0;
+    }
+    .brand h1 { font-size: 1.45rem; color: #fef9c3; }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .pill-btn {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .pill-btn.active { background: var(--accent-soft); border-color: var(--accent); color: #fef08a; }
+    .grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 18px; align-items: start; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 18px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+    .card h2 { font-size: 1.05rem; color: #fde68a; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .mode-tab {
+      padding: 10px; border-radius: 12px; border: 1px solid var(--card-border);
+      background: rgba(11, 16, 38, 0.55); color: var(--muted); font-weight: 700; font-size: 0.86rem; cursor: pointer;
+    }
+    .mode-tab.active { background: rgba(196, 181, 253, 0.22); border-color: var(--lav); color: #fff; }
+    label.field-label { display: block; font-size: 0.82rem; color: var(--muted); margin: 12px 0 6px; font-weight: 600; }
+    input[type="text"], select {
+      width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--card-border);
+      background: rgba(11, 16, 38, 0.72); color: var(--text); font-size: 0.95rem; outline: none;
+    }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 8px 12px; border-radius: 12px; border: 1px solid var(--card-border);
+      background: rgba(11, 16, 38, 0.55); color: var(--text); font-size: 0.84rem; cursor: pointer;
+    }
+    .chip.selected { background: rgba(196, 181, 253, 0.22); border-color: var(--lav); color: #fff; }
+    .primary-btn {
+      width: 100%; margin-top: 14px; padding: 13px 16px; border: none; border-radius: 14px;
+      background: linear-gradient(135deg, #fde047, #f59e0b); color: #1e1b4b;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+    }
+    .listen-hero-btn {
+      width: 100%; margin-bottom: 12px; padding: 14px 18px; border: none; border-radius: 14px;
+      background: linear-gradient(135deg, #a78bfa, #6366f1); color: #fff;
+      font-size: 1.02rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 6px 22px rgba(99, 102, 241, 0.35);
+    }
+    .audio-bar { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--card-border); display: grid; gap: 10px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    input[type="range"] { accent-color: #fde047; cursor: pointer; }
+
+    .story-box { min-height: 440px; display: flex; flex-direction: column; }
+    .story-title { font-size: 1.32rem; color: #fef08a; margin-bottom: 6px; line-height: 1.3; }
+    .story-meta { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; }
+    .verse-box {
+      background: var(--gold-soft); border-left: 3px solid var(--accent);
+      padding: 10px 14px; border-radius: 10px; color: #fef9c3; font-size: 0.94rem; margin-bottom: 14px; line-height: 1.5;
+    }
+    .prayer-box {
+      margin-bottom: 16px;
+      background: rgba(196, 181, 253, 0.14);
+      border: 1px solid rgba(196, 181, 253, 0.35);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .prayer-box h3 { font-size: 0.98rem; color: #ddd6fe; margin-bottom: 8px; }
+    .prayer-box p { font-size: 1.01rem; line-height: 1.7; color: #f5f3ff; font-style: italic; }
+    .story-section-label { font-size: 0.96rem; color: #fde68a; font-weight: 700; margin-bottom: 10px; }
+    .story-body { font-size: 1.02rem; line-height: 1.75; color: #e2e8f0; max-height: 460px; overflow-y: auto; padding-right: 6px; }
+    .story-body p { margin-bottom: 13px; }
+    .chapter-tag { font-size: 0.82rem; color: var(--lav); font-weight: 700; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .breath-cue {
+      background: rgba(134, 239, 172, 0.10); border-left: 3px solid var(--mint);
+      padding: 10px 14px; border-radius: 10px; color: #bbf7d0; font-style: italic; margin: 12px 0;
+    }
+    .speaking-status { font-size: 0.85rem; color: #bbf7d0; margin-bottom: 10px; font-weight: 600; }
+    .reader-controls {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--card-border);
+    }
+    .saved-list { margin-top: 18px; display: grid; gap: 10px; }
+    .saved-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 12px; background: rgba(11, 16, 38, 0.55); border: 1px solid var(--card-border);
+    }
+    .saved-item button { background: none; border: none; color: var(--text); cursor: pointer; text-align: left; font-size: 0.9rem; }
+    .saved-item .del-btn { color: #fca5a5; font-size: 0.85rem; padding: 4px 8px; }
+  </style>
+</head>
+<body>
+  <div class="stars" id="stars"></div>
+
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="moon-icon">🌙</div>
+        <div>
+          <h1>LunaCuentos</h1>
+          <p id="subtitle">Primero la oración, luego un cuento de 10 minutos con sonidos relajantes</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="pill-btn active" id="langEs" onclick="setLang('es')">ES</button>
+        <button class="pill-btn" id="langEn" onclick="setLang('en')">EN</button>
+        <button class="pill-btn" id="dimBtn" onclick="toggleDim()">✨ Normal</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Left: Controls -->
+      <section class="card">
+        <div class="mode-tabs">
+          <button class="mode-tab active" id="tabDaily" onclick="switchMode('daily')">📅 Día a Día</button>
+          <button class="mode-tab" id="tabCustom" onclick="switchMode('custom')">🪄 Crear Cuento</button>
+        </div>
+
+        <label class="field-label" id="lblName" for="childName">Nombre del niño o niña (opcional)</label>
+        <input type="text" id="childName" placeholder="Ej. Sofía, Mateo..." />
+
+        <div id="dailyPanel">
+          <label class="field-label" id="lblDay" for="daySelect">Devocional del día</label>
+          <select id="daySelect" onchange="loadDailyDevotional()"></select>
+          <button class="primary-btn" id="loadDailyBtn" onclick="loadDailyDevotional()">🌙 Cargar Oración y Cuento (10 min)</button>
+        </div>
+
+        <div id="customPanel" style="display:none;">
+          <label class="field-label" id="lblHero">Personaje principal</label>
+          <div class="chip-group" id="heroChips"></div>
+
+          <label class="field-label" id="lblWorld">Lugar tranquilo</label>
+          <div class="chip-group" id="worldChips"></div>
+
+          <label class="field-label" id="lblMood">Enseñanza</label>
+          <div class="chip-group" id="moodChips"></div>
+
+          <label class="field-label" id="lblObject" for="comfortObj">Objeto especial (opcional)</label>
+          <input type="text" id="comfortObj" placeholder="Ej. osito, mantita azul..." />
+
+          <button class="primary-btn" id="generateBtn" onclick="generateCustomStory()">✨ Crear Oración y Cuento (10 min)</button>
+        </div>
+
+        <div class="audio-bar">
+          <div class="row">
+            <span class="field-label" id="lblAmbient" style="margin:0;">🎵 Sonido relajante de fondo</span>
+            <select id="ambientSelect" style="width:auto;" onchange="changeAmbient()">
+              <option value="rain">Lluvia suave</option>
+              <option value="wind">Brisa nocturna</option>
+              <option value="lullaby">Caja de música</option>
+              <option value="off">Apagado</option>
+            </select>
+          </div>
+          <div class="row">
+            <span class="field-label" id="lblTimer" style="margin:0;">⏳ Temporizador</span>
+            <select id="timerSelect" style="width:auto;" onchange="setSleepTimer()">
+              <option value="10">10 min</option>
+              <option value="15">15 min</option>
+              <option value="30">30 min</option>
+              <option value="0">Apagado</option>
+            </select>
+          </div>
+          <div class="row">
+            <span class="field-label" id="lblVol" style="margin:0;">🔊 Volumen ambiente</span>
+            <input type="range" id="ambientVol" min="0" max="1" step="0.05" value="0.30" oninput="updateAmbientVol()" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Prayer FIRST -> 10-Min Story SECOND -->
+      <section class="card story-box">
+        <h2 id="readerHeading">🎧 1. Oración · 2. Cuento de 10 minutos</h2>
+
+        <button class="listen-hero-btn" id="listenHeroBtn" onclick="toggleSpeak()">
+          ▶️ Escuchar Oración y Cuento (10 min)
+        </button>
+        <div class="speaking-status" id="speakingStatus" style="display:none;"></div>
+
+        <div id="storyContainer"></div>
+
+        <div class="reader-controls" id="readerControls">
+          <button class="pill-btn" id="stopSpeakBtn" onclick="stopSpeak()">⏹️ Detener audio</button>
+          <button class="pill-btn" id="saveBtn" onclick="saveCurrentStory()">⭐ Guardar</button>
+          <div class="row" style="margin-left:auto;">
+            <span style="font-size:0.8rem;color:var(--muted);" id="lblRate">Velocidad</span>
+            <input type="range" id="speechRate" min="0.65" max="0.95" step="0.05" value="0.78" />
+          </div>
+        </div>
+
+        <div class="saved-list" id="savedSection" style="display:none;">
+          <h2 id="savedHeading" style="margin-top:8px;">⭐ Devocionales guardados</h2>
+          <div id="savedList"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const I18N = {
+      es: {
+        subtitle: "Primero la oración, luego un cuento de 10 minutos con sonidos relajantes",
+        tabDaily: "📅 Día a Día",
+        tabCustom: "🪄 Crear Cuento",
+        lblName: "Nombre del niño o niña (opcional)",
+        phName: "Ej. Sofía, Mateo...",
+        lblDay: "Devocional del día",
+        loadDailyBtn: "🌙 Cargar Oración y Cuento (10 min)",
+        lblHero: "Personaje principal",
+        lblWorld: "Lugar tranquilo",
+        lblMood: "Enseñanza",
+        lblObject: "Objeto especial (opcional)",
+        phObject: "Ej. osito, mantita azul...",
+        generateBtn: "✨ Crear Oración y Cuento (10 min)",
+        lblAmbient: "🎵 Sonido relajante de fondo",
+        lblTimer: "⏳ Temporizador",
+        lblVol: "🔊 Volumen ambiente",
+        readerHeading: "🎧 1. Oración · 2. Cuento de 10 minutos",
+        listenPlay: "▶️ Escuchar Oración y Cuento (10 min)",
+        listenPause: "⏸️ Pausar narración",
+        listenResume: "▶️ Continuar narración",
+        statusPrayer: "🙏 1/2 · Escuchando la oración inicial...",
+        statusStory: "🌙 2/2 · Escuchando el cuento relajante (~10 min)...",
+        stopSpeakBtn: "⏹️ Detener audio",
+        saveBtn: "⭐ Guardar",
+        savedDone: "✅ Guardado",
+        lblRate: "Velocidad",
+        savedHeading: "⭐ Devocionales guardados",
+        prayerHeading: "🙏 1. Oración para empezar la noche",
+        storyHeading: "📖 2. Cuento de 10 minutos para dormir",
+        promiseLabel: "✨ Promesa de hoy:",
+        ambientOpts: { rain: "Lluvia suave", wind: "Brisa nocturna", lullaby: "Caja de música", off: "Apagado" },
+        timerOff: "Apagado",
+        dimOn: "🌙 Modo tenue",
+        dimOff: "✨ Normal"
+      },
+      en: {
+        subtitle: "Opening prayer first, then a 10-minute calming story with sleep sounds",
+        tabDaily: "📅 Day by Day",
+        tabCustom: "🪄 Custom Story",
+        lblName: "Child's name (optional)",
+        phName: "e.g. Maya, Leo...",
+        lblDay: "Daily devotional",
+        loadDailyBtn: "🌙 Load Prayer & 10-Min Story",
+        lblHero: "Main character",
+        lblWorld: "Peaceful setting",
+        lblMood: "Theme",
+        lblObject: "Special comfort item (optional)",
+        phObject: "e.g. teddy bear, blue blanket...",
+        generateBtn: "✨ Create Prayer & 10-Min Story",
+        lblAmbient: "🎵 Background sleep sound",
+        lblTimer: "⏳ Sleep timer",
+        lblVol: "🔊 Ambient volume",
+        readerHeading: "🎧 1. Prayer · 2. 10-Minute Story",
+        listenPlay: "▶️ Listen to Prayer & Story (10 min)",
+        listenPause: "⏸️ Pause narration",
+        listenResume: "▶️ Resume narration",
+        statusPrayer: "🙏 1/2 · Listening to the opening prayer...",
+        statusStory: "🌙 2/2 · Listening to the 10-minute bedtime story...",
+        stopSpeakBtn: "⏹️ Stop audio",
+        saveBtn: "⭐ Save",
+        savedDone: "✅ Saved",
+        lblRate: "Pace",
+        savedHeading: "⭐ Saved devotionals",
+        prayerHeading: "🙏 1. Opening Bedtime Prayer",
+        storyHeading: "📖 2. 10-Minute Sleep Story",
+        promiseLabel: "✨ Tonight's Promise:",
+        ambientOpts: { rain: "Soft rain", wind: "Night breeze", lullaby: "Music box", off: "Off" },
+        timerOff: "Off",
+        dimOn: "🌙 Dim mode",
+        dimOff: "✨ Normal"
+      }
+    };
+
+    const DAILY_DEVOTIONALS = [
+      {
+        themeEs: "Día 1 · El cuidado de Dios",
+        themeEn: "Day 1 · God's Loving Care",
+        verseEs: "«En paz me acostaré, y asimismo dormiré; porque solo tú, Jehová, me haces vivir confiado.» (Salmo 4:8)",
+        verseEn: "\"In peace I will lie down and sleep, for you alone, Lord, make me dwell in safety.\" (Psalm 4:8)",
+        prayerEs: "Amado Dios, antes de escuchar nuestro cuento de esta noche, te damos gracias por este día. Ponemos nuestra mente y nuestro corazón en tus manos. Cuida nuestro hogar, regálanos paz y acompáñanos mientras dormimos, siempre bendecidos por Dios. Amén.",
+        prayerEn: "Loving God, before we listen to tonight's story, we thank You for today. We place our hearts and minds in Your gentle hands. Watch over our home, fill us with peace, and keep us always blessed by God. Amen.",
+        heroEs: "el pequeño zorrito Milo", heroEn: "little fox Milo",
+        worldEs: "el Bosque Susurrante", worldEn: "the Whispering Forest",
+        lessonEs: "Dios nunca se duerme y cuida cada rincón de la noche con ternura.",
+        lessonEn: "God never sleeps and watches over every corner of the night with tenderness."
+      },
+      {
+        themeEs: "Día 2 · Corazón agradecido",
+        themeEn: "Day 2 · A Grateful Heart",
+        verseEs: "«Den gracias al Señor, porque él es bueno; su gran amor perdura para siempre.» (Salmo 107:1)",
+        verseEn: "\"Give thanks to the Lord, for he is good; his love endures forever.\" (Psalm 107:1)",
+        prayerEs: "Señor Jesús, gracias por las bendiciones de hoy, por mi familia, mi cama tibia y tu amor infinito. Ayúdanos a descansar tranquilos y a dormir en paz, siempre bendecidos por Ti. Amén.",
+        prayerEn: "Lord Jesus, thank You for today's blessings, for my family, my warm bed, and Your endless love. Help us rest quietly and sleep in peace, always blessed by You. Amen.",
+        heroEs: "el búho dormilón Oliver", heroEn: "sleepy owl Oliver",
+        worldEs: "el Castillo de Nubes", worldEn: "the Cloud Castle",
+        lessonEs: "Agradecer a Dios antes de dormir vuelve el corazón liviano como una pluma.",
+        lessonEn: "Thanking God before sleep makes the heart feel light as a feather."
+      },
+      {
+        themeEs: "Día 3 · La paz como un río",
+        themeEn: "Day 3 · Peace Like a River",
+        verseEs: "«Mi paz les dejo, mi paz les doy.» (Juan 14:27)",
+        verseEn: "\"Peace I leave with you; my peace I give you.\" (John 14:27)",
+        prayerEs: "Padre bueno, te pedimos que tu paz llene esta habitación antes de empezar la historia. Calma todo cansancio y envíanos sueños lindos, siempre bendecidos por Dios. Amén.",
+        prayerEn: "Good Father, we ask Your peace to fill this room before our story begins. Calm every tired thought and send sweet dreams, always blessed by God. Amen.",
+        heroEs: "el conejito estelar Nube", heroEn: "starry bunny Cloud",
+        worldEs: "el Océano Lunar", worldEn: "the Moonlit Ocean",
+        lessonEs: "La paz de Dios es como un arroyo tibio que abraza el alma.",
+        lessonEn: "God's peace flows like a warm, quiet stream around the heart."
+      },
+      {
+        themeEs: "Día 4 · Valentía y confianza",
+        themeEn: "Day 4 · Courage & Trust",
+        verseEs: "«Cuando siento miedo, pongo en ti mi confianza.» (Salmo 56:3)",
+        verseEn: "\"When I am afraid, I put my trust in you.\" (Psalm 56:3)",
+        prayerEs: "Dios mío, gracias porque Tú estás a nuestro lado incluso cuando se apagan las luces. Confiamos en Ti y descansamos seguros, siempre bendecidos por tu amor. Amén.",
+        prayerEn: "Dear God, thank You for staying right beside us even when the lights go out. We trust in You and rest safely, always blessed by Your love. Amen.",
+        heroEs: "el dragón amable Brisa", heroEn: "kind dragon Breeze",
+        worldEs: "la Pradera Estrellada", worldEn: "the Starry Meadow",
+        lessonEs: "Con Dios cerca, ninguna sombra de la noche puede quitarnos la calma.",
+        lessonEn: "With God close by, no shadow of the night can take away our calm."
+      },
+      {
+        themeEs: "Día 5 · Dulce descanso bajo las estrellas",
+        themeEn: "Day 5 · Sweet Rest Under the Stars",
+        verseEs: "«Él da descanso al que ama, aun mientras duerme.» (Salmo 127:2)",
+        verseEn: "\"He grants sleep to those he loves.\" (Psalm 127:2)",
+        prayerEs: "Señor, gracias porque nos conoces por nuestro nombre y preparas un descanso dulce para nosotros. Bendice nuestro sueño esta noche, siempre bendecidos por Dios. Amén.",
+        prayerEn: "Lord, thank You for knowing us by name and preparing sweet rest for us. Bless our sleep tonight, always blessed by God. Amen.",
+        heroEs: "la ballena de nube Celeste", heroEn: "cloud whale Celeste",
+        worldEs: "el Cielo de Terciopelo", worldEn: "the Velvet Sky",
+        lessonEs: "Cada estrella recuerda que el amor de Dios acompaña nuestro descanso.",
+        lessonEn: "Every star reminds us that God's love watches over our rest."
+      }
+    ];
+
+    const OPTIONS = {
+      hero: [
+        { id: "fox", es: "🦊 Zorrito", en: "🦊 Little Fox" },
+        { id: "owl", es: "🦉 Búho", en: "🦉 Sleepy Owl" },
+        { id: "bunny", es: "🐰 Conejito", en: "🐰 Starry Bunny" },
+        { id: "dragon", es: "🐉 Dragón", en: "🐉 Kind Dragon" }
+      ],
+      world: [
+        { id: "forest", es: "🌲 Bosque", en: "🌲 Forest" },
+        { id: "castle", es: "☁️ Nubes", en: "☁️ Clouds" },
+        { id: "ocean", es: "🌊 Océano", en: "🌊 Ocean" },
+        { id: "meadow", es: "✨ Pradera", en: "✨ Meadow" }
+      ],
+      mood: [
+        { id: "trust", es: "🛡️ Confianza en Dios", en: "🛡️ Trust in God" },
+        { id: "gratitude", es: "💛 Gratitud", en: "💛 Gratitude" },
+        { id: "peace", es: "🕊️ Paz", en: "🕊️ Peace" }
+      ]
+    };
+
+    let lang = "es";
+    let mode = "daily";
+    let state = { hero: "fox", world: "forest", mood: "trust" };
+    let currentStory = null;
+    let isDimmed = false;
+    let speechState = "idle";
+    let narrationQueue = [];
+
+    (function initStars() {
+      const container = document.getElementById("stars");
+      for (let i = 0; i < 65; i++) {
+        const s = document.createElement("div");
+        s.className = "star";
+        const size = (Math.random() * 2.5 + 1).toFixed(1) + "px";
+        s.style.width = size; s.style.height = size;
+        s.style.left = (Math.random() * 100).toFixed(1) + "%";
+        s.style.top = (Math.random() * 100).toFixed(1) + "%";
+        s.style.setProperty("--dur", (Math.random() * 4 + 2.5).toFixed(1) + "s");
+        container.appendChild(s);
+      }
+    })();
+
+    function buildTenMinuteStory(hero, world, lesson, name, obj, language) {
+      const child = name ? (language === "es" ? `junto a ${name}` : `beside ${name}`) : "";
+      const childName = name ? name : (language === "es" ? "pequeño amigo" : "little friend");
+      const itemLineEs = obj ? ` Llevaba abrazado ${obj}, que guardaba el aroma tibio de casa.` : "";
+      const itemLineEn = obj ? ` Tucked close was ${obj}, carrying the warm comfort of home.` : "";
+
+      if (language === "es") {
+        return [
+          { chapter: "Capítulo 1 · El atardecer dorado" },
+          `El sol terminó su recorrido lento detrás de las montañas, pintando el cielo de color lavanda y azul profundo. En ${world}, todo comenzaba a bajar la voz para recibir la noche. ${hero.charAt(0).toUpperCase() + hero.slice(1)} caminaba sin ninguna prisa ${child}, sintiendo la brisa tibia sobre su rostro.${itemLineEs}`,
+          `Las primeras luciérnagas encendieron sus pequeñas lámparas doradas entre las hojas. No había ruidos fuertes ni carreras; solo el ritmo pausado del mundo preparándose para descansar.`,
+          { breath: "Cierra un momento los ojos... toma aire suave por la nariz... y suéltalo despacio, como si soplaras una plumita." },
+          { chapter: "Capítulo 2 · El sendero de la calma" },
+          `Mientras avanzaba por un camino cubierto de musgo blando, ${hero} escuchó el murmullo de un arroyo lejano. El agua cantaba una melodía bajita y constante, recordando una verdad muy dulce: ${lesson}`,
+          `Cada paso era más lento que el anterior. En lo alto, la luna plateada asomó su rostro amable y derramó una luz suave sobre las copas de los árboles, como una caricia silenciosa para todos los niños que ya estaban en su cama.`,
+          { chapter: "Capítulo 3 · El abrazo de la noche" },
+          `A mitad del sendero había un claro lleno de flores nocturnas que solo se abrían bajo las estrellas. ${hero} se sentó sobre una piedra tibia cubierta de terciopelo verde y observó cómo las nubes viajaban despacio, sin peso alguno.`,
+          `Pensó en todo lo vivido durante el día: en las risas, en los aprendizajes y en las personas que lo aman. Poco a poco, cualquier cansancio de los hombros y de las piernas comenzó a derretirse en el aire tranquilo de la noche.`,
+          { breath: "Siente tus hombros caer despacito sobre la almohada... deja que tus manos descansen quietas y tibias." },
+          { chapter: "Capítulo 4 · La promesa de las estrellas" },
+          `Una pequeña estrella pareció titilar más cerca, como un guiño cariñoso del cielo. ${hero} recordó que Dios conoce cada sueño, cuida cada respiración y acompaña a ${childName} desde que anochece hasta que sale el sol.`,
+          `El viento volvió a pasar, aún más suave que antes, meciendo las hojas como una cuna gigante. Los pajaritos en sus nidos ya habían escondido la cabecita bajo sus alas.`,
+          { chapter: "Capítulo 5 · El nido de algodón y silencio" },
+          `Al llegar a su rincón favorito para dormir, ${hero} acomodó su cobija suave y apoyó la cabeza. Todo alrededor estaba en orden, protegido y lleno de paz. La lluvia fina o la brisa nocturna seguían cantando afuera, haciendo que adentro todo se sintiera aún más abrigado.`,
+          { breath: "Respira hondo una vez más... siente tus pies pesados, cómodos y calentitos bajo las sábanas." },
+          { chapter: "Capítulo 6 · Dulces sueños" },
+          `Con los párpados pesados y una sonrisa tranquila en el corazón, ${hero} dejó que el sueño llegara despacito, como una nube blanca que flota sin hacer ruido. Todo está en paz. Buenas noches, ${childName}. Descansa siempre bendecido por Dios.`
+        ];
+      } else {
+        return [
+          { chapter: "Chapter 1 · The Lavender Twilight" },
+          `The sun finished its slow journey behind the distant hills, painting the sky in soft shades of lavender and deep midnight blue. Across ${world}, everything began to lower its voice to welcome the night. ${hero.charAt(0).toUpperCase() + hero.slice(1)} walked slowly ${child}, feeling the warm evening breeze.${itemLineEn}`,
+          `The first fireflies lit their tiny golden lanterns among the leaves. There was no hurry anywhere—only the unhurried rhythm of the world getting ready to rest.`,
+          { breath: "Gently close your eyes... breathe in slowly through your nose... and breathe out softly, like blowing a tiny feather." },
+          { chapter: "Chapter 2 · The Mossy Path" },
+          `Walking along a path of soft green moss, ${hero} heard the quiet hum of a distant stream. The water sang a steady, gentle lullaby, whispering a comforting truth: ${lesson}`,
+          `Every step grew slower than the one before. High above, the silver moon rose kindly and poured soft light across the treetops, like a quiet blanket for every child tucked into bed.`,
+          { chapter: "Chapter 3 · The Night's Warm Hug" },
+          `Halfway along the trail lay a peaceful clearing filled with night blossoms that only opened beneath the stars. ${hero} sat on a smooth warm stone and watched the clouds drift by without a single care.`,
+          `Thinking back over the day—every smile, every small moment, and everyone who loves them—any tiredness in their shoulders and legs began to melt away into the quiet night air.`,
+          { breath: "Let your shoulders sink softly into your pillow... let your hands and arms rest warm and still." },
+          { chapter: "Chapter 4 · The Promise of the Stars" },
+          `A bright star twinkled gently overhead, like a kind wink from heaven. ${hero} remembered that God knows every dream, watches every breath, and stays right beside ${childName} from dusk until dawn.`,
+          `The night breeze drifted past once more, rocking the leaves like a giant cradle. Little birds in their nests had already tucked their heads beneath their wings.`,
+          { chapter: "Chapter 5 · The Cozy Resting Place" },
+          `Arriving at a favorite cozy corner, ${hero} pulled up a soft blanket and rested their head. Everything around was safe, peaceful, and still. Outside, the gentle night sounds kept singing, making bed feel even warmer.`,
+          { breath: "Take one more slow, deep breath... feel your feet heavy, cozy, and warm under the covers." },
+          { chapter: "Chapter 6 · Sweet Dreams" },
+          `With heavy eyelids and a calm smile in their heart, ${hero} welcomed sleep as gently as a drifting white cloud. All is at peace. Goodnight, ${childName}. Rest tonight, always blessed by God.`
+        ];
+      }
+    }
+
+    function populateDaySelect() {
+      const sel = document.getElementById("daySelect");
+      const prev = sel.selectedIndex >= 0 ? sel.selectedIndex : (new Date().getDate() - 1) % DAILY_DEVOTIONALS.length;
+      sel.innerHTML = "";
+      DAILY_DEVOTIONALS.forEach((d, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = lang === "es" ? d.themeEs : d.themeEn;
+        sel.appendChild(opt);
+      });
+      sel.selectedIndex = prev;
+    }
+
+    function switchMode(newMode) {
+      mode = newMode;
+      document.getElementById("tabDaily").classList.toggle("active", mode === "daily");
+      document.getElementById("tabCustom").classList.toggle("active", mode === "custom");
+      document.getElementById("dailyPanel").style.display = mode === "daily" ? "block" : "none";
+      document.getElementById("customPanel").style.display = mode === "custom" ? "block" : "none";
+    }
+
+    function renderChips() {
+      ["hero", "world", "mood"].forEach(group => {
+        const el = document.getElementById(group + "Chips");
+        el.innerHTML = "";
+        OPTIONS[group].forEach(item => {
+          const btn = document.createElement("button");
+          btn.className = "chip" + (state[group] === item.id ? " selected" : "");
+          btn.textContent = item[lang];
+          btn.onclick = () => { state[group] = item.id; renderChips(); };
+          el.appendChild(btn);
+        });
+      });
+    }
+
+    function setLang(newLang) {
+      stopSpeak();
+      lang = newLang;
+      document.documentElement.lang = lang;
+      document.getElementById("langEs").classList.toggle("active", lang === "es");
+      document.getElementById("langEn").classList.toggle("active", lang === "en");
+
+      const t = I18N[lang];
+      document.getElementById("subtitle").textContent = t.subtitle;
+      document.getElementById("tabDaily").textContent = t.tabDaily;
+      document.getElementById("tabCustom").textContent = t.tabCustom;
+      document.getElementById("lblName").textContent = t.lblName;
+      document.getElementById("childName").placeholder = t.phName;
+      document.getElementById("lblDay").textContent = t.lblDay;
+      document.getElementById("loadDailyBtn").textContent = t.loadDailyBtn;
+      document.getElementById("lblHero").textContent = t.lblHero;
+      document.getElementById("lblWorld").textContent = t.lblWorld;
+      document.getElementById("lblMood").textContent = t.lblMood;
+      document.getElementById("lblObject").textContent = t.lblObject;
+      document.getElementById("comfortObj").placeholder = t.phObject;
+      document.getElementById("generateBtn").textContent = t.generateBtn;
+      document.getElementById("lblAmbient").textContent = t.lblAmbient;
+      document.getElementById("lblTimer").textContent = t.lblTimer;
+      document.getElementById("lblVol").textContent = t.lblVol;
+      document.getElementById("readerHeading").textContent = t.readerHeading;
+      document.getElementById("listenHeroBtn").textContent = t.listenPlay;
+      document.getElementById("stopSpeakBtn").textContent = t.stopSpeakBtn;
+      document.getElementById("saveBtn").textContent = t.saveBtn;
+      document.getElementById("lblRate").textContent = t.lblRate;
+      document.getElementById("savedHeading").textContent = t.savedHeading;
+      document.getElementById("dimBtn").textContent = isDimmed ? t.dimOn : t.dimOff;
+
+      const amb = document.getElementById("ambientSelect");
+      amb.options[0].text = t.ambientOpts.rain;
+      amb.options[1].text = t.ambientOpts.wind;
+      amb.options[2].text = t.ambientOpts.lullaby;
+      amb.options[3].text = t.ambientOpts.off;
+      document.getElementById("timerSelect").options[3].text = t.timerOff;
+
+      populateDaySelect();
+      renderChips();
+      if (mode === "daily") loadDailyDevotional();
+      else generateCustomStory();
+      renderSaved();
+    }
+
+    function toggleDim() {
+      isDimmed = !isDimmed;
+      document.body.classList.toggle("dimmed", isDimmed);
+      document.getElementById("dimBtn").textContent = isDimmed ? I18N[lang].dimOn : I18N[lang].dimOff;
+    }
+
+    function loadDailyDevotional() {
+      stopSpeak();
+      const idx = parseInt(document.getElementById("daySelect").value || "0", 10);
+      const d = DAILY_DEVOTIONALS[idx] || DAILY_DEVOTIONALS[0];
+      const name = document.getElementById("childName").value.trim();
+
+      if (lang === "es") {
+        const title = name ? `${d.themeEs} · Para ${name}` : d.themeEs;
+        const paras = buildTenMinuteStory(d.heroEs, d.worldEs, d.lessonEs, name, "", "es");
+        renderStory({ title, verse: d.verseEs, prayer: d.prayerEs, paras, lang: "es" });
+      } else {
+        const title = name ? `${d.themeEn} · For ${name}` : d.themeEn;
+        const paras = buildTenMinuteStory(d.heroEn, d.worldEn, d.lessonEn, name, "", "en");
+        renderStory({ title, verse: d.verseEn, prayer: d.prayerEn, paras, lang: "en" });
+      }
+    }
+
+    function generateCustomStory() {
+      stopSpeak();
+      const name = document.getElementById("childName").value.trim();
+      const obj = document.getElementById("comfortObj").value.trim();
+      const heroes = {
+        es: { fox: "el zorrito Milo", owl: "el búho Oliver", bunny: "el conejito Nube", dragon: "el dragón Brisa" },
+        en: { fox: "little fox Milo", owl: "sleepy owl Oliver", bunny: "starry bunny Cloud", dragon: "kind dragon Breeze" }
+      };
+      const worlds = {
+        es: { forest: "el Bosque Susurrante", castle: "el Castillo de Nubes", ocean: "el Océano Lunar", meadow: "la Pradera Estrellada" },
+        en: { forest: "the Whispering Forest", castle: "the Cloud Castle", ocean: "the Moonlit Ocean", meadow: "the Starry Meadow" }
+      };
+      const lessons = {
+        es: {
+          trust: { verse: "«El Señor te cuidará siempre.» (Salmo 121:7)", line: "Dios nunca duerme y cuida cada sueño con amor." },
+          gratitude: { verse: "«Den gracias al Señor, porque él es bueno.» (Salmo 107:1)", line: "Agradecer a Dios llena la noche de paz y alegría." },
+          peace: { verse: "«En paz me acostaré, y asimismo dormiré.» (Salmo 4:8)", line: "La paz de Dios abraza el corazón como una cobija tibia." }
+        },
+        en: {
+          trust: { verse: "\"The Lord will watch over your life.\" (Psalm 121:7)", line: "God never sleeps and watches over every dream with love." },
+          gratitude: { verse: "\"Give thanks to the Lord, for he is good.\" (Psalm 107:1)", line: "Thanking God fills the night with peace and joy." },
+          peace: { verse: "\"In peace I will lie down and sleep.\" (Psalm 4:8)", line: "God's peace wraps around the heart like a warm blanket." }
+        }
+      };
+
+      const h = heroes[lang][state.hero];
+      const w = worlds[lang][state.world];
+      const l = lessons[lang][state.mood];
+
+      if (lang === "es") {
+        const title = name ? `Oración y Cuento de 10 min para ${name}` : `Oración y Cuento con ${h}`;
+        const prayer = `Amado Dios, gracias por este día${name ? " tan especial para " + name : ""}. Antes de escuchar nuestro cuento, te pedimos paz para descansar tranquilos, siempre bendecidos por Dios. Amén.`;
+        const paras = buildTenMinuteStory(h, w, l.line, name, obj, "es");
+        renderStory({ title, verse: l.verse, prayer, paras, lang: "es" });
+      } else {
+        const title = name ? `Prayer & 10-Min Story for ${name}` : `Prayer & Story with ${h}`;
+        const prayer = `Loving God, thank You for this day${name ? " for " + name : ""}. Before we listen to our bedtime story, we ask for Your peace so we may sleep soundly, always blessed by God. Amen.`;
+        const paras = buildTenMinuteStory(h, w, l.line, name, obj, "en");
+        renderStory({ title, verse: l.verse, prayer, paras, lang: "en" });
+      }
+    }
+
+    function renderStory(story) {
+      currentStory = story;
+      const t = I18N[lang];
+      const box = document.getElementById("storyContainer");
+      let html = `<div class="story-title">${escapeHtml(story.title)}</div>`;
+      html += `<div class="story-meta">${story.lang === "es" ? "🌙 Devocional nocturno · ~10 min" : "🌙 Bedtime Devotional · ~10 min"}</div>`;
+      if (story.verse) html += `<div class="verse-box"><strong>${t.promiseLabel}</strong> ${escapeHtml(story.verse)}</div>`;
+
+      // 1. PRAYER FIRST
+      html += `<div class="prayer-box"><h3>${t.prayerHeading}</h3><p>${escapeHtml(story.prayer)}</p></div>`;
+
+      // 2. 10-MINUTE STORY SECOND
+      html += `<div class="story-section-label">${t.storyHeading}</div>`;
+      html += `<div class="story-body">`;
+      story.paras.forEach(p => {
+        if (typeof p === "string") html += `<p>${escapeHtml(p)}</p>`;
+        else if (p.chapter) html += `<div class="chapter-tag">${escapeHtml(p.chapter)}</div>`;
+        else if (p.breath) html += `<div class="breath-cue">🌬️ ${escapeHtml(p.breath)}</div>`;
+      });
+      html += `</div>`;
+      box.innerHTML = html;
+      document.getElementById("saveBtn").textContent = t.saveBtn;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
+    }
+
+    // Audio-first Speech Synthesis: 1. Prayer -> gentle pause -> 2. 10-Minute Story (with ambient sound!)
+    function toggleSpeak() {
+      if (!currentStory || !("speechSynthesis" in window)) return;
+      const t = I18N[lang];
+
+      if (speechState === "speaking") {
+        speechSynthesis.pause();
+        speechState = "paused";
+        document.getElementById("listenHeroBtn").textContent = t.listenResume;
+        return;
+      }
+      if (speechState === "paused") {
+        speechSynthesis.resume();
+        speechState = "speaking";
+        document.getElementById("listenHeroBtn").textContent = t.listenPause;
+        return;
+      }
+
+      // Start relaxing background sound automatically if selected
+      if (document.getElementById("ambientSelect").value !== "off" && !ambientStopFn) {
+        changeAmbient();
+      }
+      setSleepTimer();
+
+      speechSynthesis.cancel();
+      const rate = parseFloat(document.getElementById("speechRate").value || "0.78");
+      const speechLang = currentStory.lang === "es" ? "es-ES" : "en-US";
+      const statusEl = document.getElementById("speakingStatus");
+      statusEl.style.display = "block";
+      statusEl.textContent = t.statusPrayer;
+      speechState = "speaking";
+      document.getElementById("listenHeroBtn").textContent = t.listenPause;
+
+      narrationQueue = [];
+      narrationQueue.push({ text: (currentStory.verse ? currentStory.verse + ". " : "") + currentStory.prayer, isPrayer: true, pauseMs: 2200 });
+      currentStory.paras.forEach(p => {
+        if (typeof p === "string") narrationQueue.push({ text: p, isPrayer: false, pauseMs: 1100 });
+        else if (p.breath) narrationQueue.push({ text: p.breath, isPrayer: false, pauseMs: 2800 });
+      });
+
+      function speakNext(idx) {
+        if (speechState !== "speaking" || idx >= narrationQueue.length) {
+          if (idx >= narrationQueue.length) stopSpeak();
+          return;
+        }
+        const item = narrationQueue[idx];
+        statusEl.textContent = item.isPrayer ? t.statusPrayer : t.statusStory;
+        const utter = new SpeechSynthesisUtterance(item.text);
+        utter.lang = speechLang;
+        utter.rate = item.isPrayer ? Math.max(0.65, rate - 0.04) : rate;
+        utter.pitch = 0.94;
+        utter.onend = () => {
+          if (speechState !== "speaking") return;
+          setTimeout(() => speakNext(idx + 1), item.pauseMs);
+        };
+        speechSynthesis.speak(utter);
+      }
+
+      speakNext(0);
+    }
+
+    function stopSpeak() {
+      speechState = "idle";
+      narrationQueue = [];
+      if ("speechSynthesis" in window) speechSynthesis.cancel();
+      document.getElementById("listenHeroBtn").textContent = I18N[lang].listenPlay;
+      document.getElementById("speakingStatus").style.display = "none";
+    }
+
+    // Saved Devotionals
+    function getSaved() {
+      try { return JSON.parse(localStorage.getItem("lunacuentos_saved") || "[]"); }
+      catch { return []; }
+    }
+    function saveCurrentStory() {
+      if (!currentStory) return;
+      const list = getSaved();
+      list.unshift({ ...currentStory, id: Date.now() });
+      localStorage.setItem("lunacuentos_saved", JSON.stringify(list.slice(0, 20)));
+      document.getElementById("saveBtn").textContent = I18N[lang].savedDone;
+      renderSaved();
+    }
+    function deleteSaved(id) {
+      const list = getSaved().filter(x => x.id !== id);
+      localStorage.setItem("lunacuentos_saved", JSON.stringify(list));
+      renderSaved();
+    }
+    function renderSaved() {
+      const list = getSaved();
+      const sec = document.getElementById("savedSection");
+      const el = document.getElementById("savedList");
+      if (!list.length) { sec.style.display = "none"; return; }
+      sec.style.display = "grid";
+      el.innerHTML = "";
+      list.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "saved-item";
+        const openBtn = document.createElement("button");
+        openBtn.textContent = "🙏 " + item.title;
+        openBtn.onclick = () => { stopSpeak(); renderStory(item); };
+        const delBtn = document.createElement("button");
+        delBtn.className = "del-btn";
+        delBtn.textContent = "✕";
+        delBtn.onclick = () => deleteSaved(item.id);
+        row.appendChild(openBtn);
+        row.appendChild(delBtn);
+        el.appendChild(row);
+      });
+    }
+
+    // Web Audio API Ambient Sleep Sounds
+    let audioCtx = null, ambientGain = null, ambientStopFn = null, sleepTimeout = null;
+    function stopAmbient() { if (ambientStopFn) { ambientStopFn(); ambientStopFn = null; } }
+    function updateAmbientVol() {
+      if (ambientGain && audioCtx) ambientGain.gain.setTargetAtTime(parseFloat(document.getElementById("ambientVol").value), audioCtx.currentTime, 0.2);
+    }
+    function changeAmbient() {
+      stopAmbient();
+      const modeVal = document.getElementById("ambientSelect").value;
+      if (modeVal === "off") return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      ambientGain = audioCtx.createGain();
+      ambientGain.gain.value = parseFloat(document.getElementById("ambientVol").value);
+      ambientGain.connect(audioCtx.destination);
+
+      if (modeVal === "rain" || modeVal === "wind") {
+        const bufferSize = audioCtx.sampleRate * 3;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (lastOut + (0.02 * white)) / 1.02;
+          lastOut = data[i];
+          data[i] *= 2.8;
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = modeVal === "rain" ? 950 : 340;
+        noise.connect(filter);
+        filter.connect(ambientGain);
+        noise.start();
+        ambientStopFn = () => { try { noise.stop(); } catch {} };
+      } else if (modeVal === "lullaby") {
+        const notes = [261.63, 329.63, 392.0, 523.25, 392.0, 329.63, 293.66, 392.0];
+        let step = 0;
+        const playNote = () => {
+          if (!audioCtx) return;
+          const osc = audioCtx.createOscillator();
+          const noteGain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = notes[step % notes.length];
+          step++;
+          const now = audioCtx.currentTime;
+          noteGain.gain.setValueAtTime(0.001, now);
+          noteGain.gain.exponentialRampToValueAtTime(0.22, now + 0.08);
+          noteGain.gain.exponentialRampToValueAtTime(0.0008, now + 2.2);
+          osc.connect(noteGain);
+          noteGain.connect(ambientGain);
+          osc.start(now);
+          osc.stop(now + 2.3);
+        };
+        playNote();
+        const id = setInterval(playNote, 1400);
+        ambientStopFn = () => clearInterval(id);
+      }
+    }
+    function setSleepTimer() {
+      if (sleepTimeout) clearTimeout(sleepTimeout);
+      const mins = parseInt(document.getElementById("timerSelect").value, 10);
+      if (!mins) return;
+      sleepTimeout = setTimeout(() => {
+        if (ambientGain && audioCtx) ambientGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 2.0);
+        setTimeout(() => {
+          document.getElementById("ambientSelect").value = "off";
+          stopAmbient();
+          stopSpeak();
+          if (!isDimmed) toggleDim();
+        }, 5000);
+      }, mins * 60 * 1000);
+    }
+
+    setLang("es");
+  </script>
+</body>
+</html>
